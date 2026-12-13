@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}AutoLuxe Interiors | Premium Automotive Styling{% endblock %}
+{% block meta_description %}Upgrade your vehicle with premium seat covers, floor mats, steering covers, automotive vinyl wraps and custom interior styling from AutoLuxe Interiors.{% endblock %}
+{% block content %}
+<section class="hero hero-premium relative overflow-hidden">
+  <div class="hero-glow"></div>
+  <div class="hero-image-caption"><span>THE AUTOLUXE EXPERIENCE</span><i></i> INTERIOR / EXTERIOR STYLING</div>
+  <div class="max-w-7xl mx-auto px-5 py-20 md:py-24 relative z-10">
+    <div class="max-w-3xl">
+      <p class="eyebrow mb-6"><span class="eyebrow-line"></span> Premium automotive interiors & styling</p>
+      <h1 class="hero-title">Make every drive<br><span class="blue-gradient">a statement.</span></h1>
+      <p class="hero-copy mt-5">Refined interiors. Distinctive finishes. Automotive accessories selected to make every journey feel exceptional.</p>
+      <div class="flex flex-wrap gap-3 mt-9">
+        <a class="primary-btn" href="{{ url_for('public.catalogue') }}">Explore the catalogue <span>↗</span></a>
+        <a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ whatsapp_number }}?text=Hello%20AutoLuxe%20Interiors%2C%20I%20would%20like%20to%20make%20an%20enquiry.">Speak to our team</a>
+      </div>
+      <div class="hero-proof"><span><i></i> Personalised styling</span><span><i></i> Premium finishes</span><span><i></i> Direct consultation</span></div>
+    </div>
+  </div>
+  <div class="hero-bottom-line"></div>
+</section>
+
+{% if featured_products %}
+<section class="max-w-7xl mx-auto px-5 py-12">
+  <div class="section-heading"><div><p class="eyebrow">Selected for you</p><h2>Featured products</h2></div><a class="text-blue-300 font-semibold" href="{{ url_for('public.catalogue') }}">Browse catalogue ↗</a></div>
+  <div class="product-grid">{% for product in featured_products %}{% include "public/_product_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+
+<section class="max-w-7xl mx-auto px-5 py-20 md:py-24">
+  <div class="section-heading"><div><p class="eyebrow">The AutoLuxe collection</p><h2>Style starts <span class="blue-gradient">inside.</span></h2><p>Explore accessories and finishes for a more distinctive driving experience.</p></div><a class="text-blue-300 font-semibold" href="{{ url_for('public.catalogue') }}">View all products ↗</a></div>
+  <div class="category-grid">
+    {% set category_fallbacks = ['Seat Covers','Floor Mats','Steering Covers','Automotive Vinyl Wraps','Window Tints','Upholstery Materials','Car Accessories'] %}
+    {% if categories %}
+      {% for item in categories %}
+      <a href="{{ url_for('public.catalogue', category=item.slug) }}" class="category-tile"><span class="category-number">{{ '%02d'|format(loop.index) }}</span><span class="category-name">{{ item.name }}</span><span class="category-explore">Explore collection ↗</span></a>
+      {% endfor %}
+    {% else %}
+      {% for item in category_fallbacks %}
+      <a href="{{ url_for('public.catalogue') }}" class="category-tile"><span class="category-number">{{ '%02d'|format(loop.index) }}</span><span class="category-name">{{ item }}</span><span class="category-explore">Explore collection ↗</span></a>
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>
+
+<section class="feature-band">
+  <div class="max-w-7xl mx-auto px-5 py-16 md:py-20 grid md:grid-cols-2 gap-10 items-center">
+    <div><p class="eyebrow">Your vehicle. Your expression.</p><h2 class="text-3xl md:text-5xl font-black leading-tight mt-4">The details make<br><span class="blue-gradient">the difference.</span></h2><p class="text-slate-400 mt-5 leading-7 max-w-xl">Choose colours, textures and finishes that reflect your style. Browse the catalogue, then contact our team for product guidance and a quotation.</p><a href="{{ url_for('public.catalogue') }}" class="primary-btn mt-7">Find your finish ↗</a></div>
+    <div class="feature-stat-grid"><div><strong>01</strong><span>Interior upgrades</span></div><div><strong>02</strong><span>Exterior styling</span></div><div><strong>03</strong><span>Custom finishes</span></div><div><strong>04</strong><span>Everyday accessories</span></div></div>
+  </div>
+</section>
+
+
+<section class="max-w-7xl mx-auto px-5 pb-8"><div class="contact-cta"><div><p class="eyebrow">Ready to upgrade?</p><h2>Let's style your drive.</h2><p>Tell us what you have in mind. Our team is one WhatsApp message away.</p></div><a class="primary-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ whatsapp_number }}?text=Hello%20AutoLuxe%20Interiors%2C%20I%20would%20like%20help%20choosing%20accessories.">Start an enquiry ↗</a></div></section>
+{% endblock %}

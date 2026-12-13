@@ -1,0 +1,47 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_macros.html" import icon, pill %}
+{% block title %}Enquiries | AutoLuxe Admin{% endblock %}
+{% block crumbs %}<span>Customers</span>{{ icon('chevron', 'adm-crumb-sep') }}<span>Enquiries</span>{% endblock %}
+{% block page_title %}Enquiries{% endblock %}
+{% block page_sub %}<p class="adm-sub">Messages sent through the website contact form.</p>{% endblock %}
+{% block content %}
+{% set here = request.full_path.rstrip('?') %}
+<div class="adm-tabs" role="tablist" aria-label="Filter by status">
+  {% for key, label in [('all', 'All'), ('new', 'New'), ('read', 'Read'), ('closed', 'Closed')] %}
+  <a class="adm-tab {{ 'is-active' if selected_status == key }}" href="{{ url_for('admin.enquiries', status=key if key != 'all' else None) }}">{{ label }} <b>{{ counts[key] }}</b></a>
+  {% endfor %}
+</div>
+{% if enquiries %}
+<div class="adm-enquiries">
+  {% for item in enquiries %}
+  <article class="adm-card adm-enquiry {{ 'is-new' if item.status == 'new' }}">
+    <header>
+      <span class="adm-initial">{{ item.name[:1]|upper }}</span>
+      <div class="adm-list-main"><h2>{{ item.subject }}</h2><small>{{ item.name }} · {{ item.phone }}{% if item.email %} · {{ item.email }}{% endif %}</small></div>
+      {{ pill(item.status|title, {'new': 'blue', 'read': 'muted', 'closed': 'green'}.get(item.status, 'muted')) }}
+    </header>
+    <p class="adm-enquiry-msg">{{ item.message }}</p>
+    <footer>
+      <time datetime="{{ item.created_at.isoformat() }}">{{ (item.created_at|local_dt).strftime('%d %b %Y, %H:%M') }} · {{ item.created_at|timeago }}</time>
+      <div class="adm-enquiry-actions">
+        <a class="adm-btn adm-btn-secondary adm-btn-sm" href="https://wa.me/{{ item.phone|wa_number }}?text={{ ('Hello ' ~ item.name ~ ', thank you for contacting ' ~ business_name ~ ' about “' ~ item.subject ~ '”.')|urlencode }}" target="_blank" rel="noopener">{{ icon('chat') }} WhatsApp</a>
+        <a class="adm-btn adm-btn-secondary adm-btn-sm" href="tel:{{ item.phone|replace(' ', '') }}">{{ icon('phone') }} Call</a>
+        {% if item.email %}<a class="adm-btn adm-btn-secondary adm-btn-sm" href="mailto:{{ item.email }}?subject={{ ('Re: ' ~ item.subject)|urlencode }}">{{ icon('mail') }} Email</a>{% endif %}
+        <form method="post" action="{{ url_for('admin.enquiry_status', enquiry_id=item.id) }}" class="adm-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ here }}">
+          <label class="adm-sr-only" for="status-{{ item.id }}">Status</label>
+          <select id="status-{{ item.id }}" name="status" data-autosubmit>
+            {% for s in ['new', 'read', 'closed'] %}<option value="{{ s }}" {{ 'selected' if item.status == s }}>{{ s|title }}</option>{% endfor %}
+          </select>
+          <noscript><button class="adm-btn adm-btn-secondary adm-btn-sm" type="submit">Update</button></noscript>
+        </form>
+        <form method="post" action="{{ url_for('admin.enquiry_delete', enquiry_id=item.id) }}" data-confirm="Delete this enquiry permanently?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ here }}"><button class="adm-icon-btn adm-danger" type="submit" title="Delete" aria-label="Delete enquiry">{{ icon('trash') }}</button></form>
+      </div>
+    </footer>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="adm-card"><div class="adm-empty">{{ icon('mail') }}<p><strong>No enquiries here</strong>{% if selected_status != 'all' %}Nothing is marked “{{ selected_status }}”.{% else %}New messages from the contact form will appear here.{% endif %}</p></div></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05080e">
+  <meta name="description" content="{% block meta_description %}Premium automotive interiors, accessories and styling at AutoLuxe Interiors. Explore our catalogue and enquire on WhatsApp.{% endblock %}">
+  <title>{% block title %}AutoLuxe Interiors | Style. Comfort. Luxury.{% endblock %}</title>
+  <meta name="robots" content="{% block robots %}index,follow,max-image-preview:large{% endblock %}">
+  {%- set site_url = (config.PUBLIC_BASE_URL or request.url_root)|trim('/') %}
+  {%- set page_title = self.title()|striptags|trim %}
+  {%- set page_desc = self.meta_description()|striptags|trim %}
+  {%- set share_image = site_url ~ url_for('static', filename='brand/og-image.jpg') %}
+  <link rel="canonical" href="{{ site_url }}{{ request.path }}">
+  <link rel="icon" href="{{ url_for('favicon') }}" sizes="any">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='brand/icon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('manifest') }}">
+  <meta property="og:site_name" content="AutoLuxe Interiors">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_desc }}">
+  <meta property="og:url" content="{{ site_url }}{{ request.path }}">
+  <meta property="og:image" content="{% block og_image_url %}{{ share_image }}{% endblock %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ page_title }}">
+  <meta name="twitter:description" content="{{ page_desc }}">
+  <meta name="twitter:image" content="{{ self.og_image_url() }}">
+  {% block tailwind %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = {theme:{extend:{colors:{luxe:{navy:'#071426',blue:'#087bff',silver:'#c7d0dc'}}}}};</script>
+  {% endblock %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% if request.endpoint == 'public.home' %}
+  <script type="application/ld+json">{{ {"@context":"https://schema.org","@type":"AutomotiveBusiness","name":"AutoLuxe Interiors","slogan":"Style. Comfort. Luxury.","url":site_url,"logo":site_url ~ url_for('static', filename='brand/icon-512.png'),"image":share_image,"description":page_desc,"areaServed":"KE"}|tojson }}</script>
+  {% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}bg-slate-950 text-slate-100 min-h-screen{% endblock %}">
+{% block body %}
+  <header class="site-header sticky top-0 z-40">
+    <nav class="max-w-7xl mx-auto px-5 py-4 flex items-center justify-between gap-4" aria-label="Main navigation">
+      <a href="{{ url_for('public.home') }}" class="brand-lockup" aria-label="AutoLuxe Interiors home">
+        <img class="brand-logo" src="{{ url_for('static', filename='brand/icon-48.png') }}" srcset="{{ url_for('static', filename='brand/icon-96.png') }} 2x" width="40" height="40" alt="">
+        <span class="leading-tight"><strong>Auto<span>Luxe</span></strong><small>INTERIORS</small></span>
+      </a>
+      <button class="mobile-menu-button" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="Open navigation">☰</button>
+      <div id="primary-menu" class="nav-links">
+        <a href="{{ url_for('public.home') }}">Home</a>
+        <a href="{{ url_for('public.catalogue') }}">Catalogue</a>
+        <a href="{{ url_for('public.about') }}">About</a>
+        <a href="{{ url_for('public.contact') }}">Contact</a>
+        <a class="nav-cta" href="https://wa.me/{{ whatsapp_number }}?text=Hello%20AutoLuxe%20Interiors%2C%20I%20have%20a%20product%20enquiry." target="_blank" rel="noopener noreferrer">WhatsApp us <span>↗</span></a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <div class="max-w-7xl mx-auto px-5 pt-3" aria-live="polite">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="rounded-xl border px-4 py-3 text-sm mb-3 {{ 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200' if category == 'success' else 'border-amber-400/30 bg-amber-400/10 text-amber-200' }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer mt-20">
+    <div class="max-w-7xl mx-auto px-5 py-12 grid md:grid-cols-3 gap-8">
+      <div><a href="{{ url_for('public.home') }}" class="brand-lockup"><span class="brand-mark">A<span>L</span></span><span class="leading-tight"><strong>Auto<span>Luxe</span></strong><small>INTERIORS</small></span></a><p class="text-slate-400 text-sm mt-4 max-w-xs">Style. Comfort. Luxury. Automotive interiors and styling that make every drive yours.</p></div>
+      <div><h2 class="font-bold mb-3">Explore</h2><div class="footer-links"><a href="{{ url_for('public.catalogue') }}">Product catalogue</a><a href="{{ url_for('public.about') }}">About AutoLuxe</a><a href="{{ url_for('public.contact') }}">Contact us</a></div></div>
+      <div><h2 class="font-bold mb-3">Talk to our team</h2><p class="text-sm text-slate-400 mb-4">For product details, availability and quotations.</p><a class="secondary-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ whatsapp_number }}">Chat on WhatsApp ↗</a></div>
+    </div>
+    <div class="border-t border-white/10 py-5 px-5 text-center text-xs text-slate-500">© {{ business_name }} · All rights reserved. · <a class="hover:text-slate-300" href="{{ url_for('auth.login') }}">Staff login</a></div>
+  </footer>
+{% endblock %}
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

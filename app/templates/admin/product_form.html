@@ -1,0 +1,104 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_macros.html" import icon, field_error, pill %}
+{% block title %}{{ 'Edit' if product else 'Add' }} product | AutoLuxe Admin{% endblock %}
+{% block crumbs %}<span>Catalogue</span>{{ icon('chevron', 'adm-crumb-sep') }}<a href="{{ url_for('admin.products') }}">Products</a>{{ icon('chevron', 'adm-crumb-sep') }}<span>{{ 'Edit' if product else 'New' }}</span>{% endblock %}
+{% block page_title %}{{ values.name or 'Untitled product' if product else 'Add product' }}{% endblock %}
+{% block page_sub %}{% if product %}<p class="adm-sub">Last updated {{ (product.updated_at|local_dt).strftime('%d %b %Y, %H:%M') }}{% if product.is_available %} · <a class="adm-link" href="{{ url_for('public.product_detail', slug=product.slug) }}" target="_blank" rel="noopener">View on website</a>{% endif %}</p>{% else %}<p class="adm-sub">Fill in the details, then add photos. You can change everything later.</p>{% endif %}{% endblock %}
+
+{% block content %}
+{% if not categories %}
+<div class="adm-empty">{{ icon('layers') }}<p><strong>Create a category first</strong>Products live inside categories such as “Seat Covers”.</p><a class="adm-btn adm-btn-primary" href="{{ url_for('admin.category_new') }}">Add category</a></div>
+{% else %}
+<div class="adm-editor">
+  <form id="product-form" class="adm-editor-main" method="post" enctype="multipart/form-data" novalidate data-product-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <section class="adm-card">
+      <h2 class="adm-card-title">Details</h2>
+      <div class="adm-field {{ 'has-error' if errors.get('name') }}">
+        <label for="name">Product name</label>
+        <input id="name" name="name" maxlength="160" required value="{{ values.name }}" placeholder="e.g. Diamond-Stitch Leather Seat Covers">
+        {{ field_error(errors, 'name') }}
+      </div>
+      <div class="adm-field {{ 'has-error' if errors.get('category_id') }}">
+        <label for="category_id">Category</label>
+        <select id="category_id" name="category_id" required>
+          <option value="">Choose a category…</option>
+          {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if values.category_id == c.id }}>{{ c.name }}{{ '' if c.is_active else ' (hidden)' }}</option>{% endfor %}
+        </select>
+        {{ field_error(errors, 'category_id') }}
+      </div>
+      <div class="adm-field {{ 'has-error' if errors.get('description') }}">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="7" maxlength="5000" data-counter="description-count" placeholder="Materials, fitment, colours and anything else customers should know.">{{ values.description }}</textarea>
+        <span class="adm-hint"><span id="description-count">{{ values.description|length }}</span> / 5000 characters</span>
+        {{ field_error(errors, 'description') }}
+      </div>
+    </section>
+
+    <section class="adm-card">
+      <h2 class="adm-card-title">Pricing</h2>
+      <div class="adm-field {{ 'has-error' if errors.get('price_kes') }}">
+        <label for="price_kes">Price (KES)</label>
+        <div class="adm-input-wrap adm-prefix"><span>KES</span><input id="price_kes" name="price_kes" type="number" inputmode="numeric" min="0" step="1" value="{{ values.price_kes }}" placeholder="8500"></div>
+        <span class="adm-hint">Leave blank to show “Price on enquiry”.</span>
+        {{ field_error(errors, 'price_kes') }}
+      </div>
+      <label class="adm-switch"><input type="checkbox" name="is_price_visible" {{ 'checked' if values.is_price_visible }}><span class="adm-switch-ui"></span><span>Show the price on the website</span></label>
+    </section>
+  </form>
+
+  <aside class="adm-editor-side">
+    <section class="adm-card">
+      <h2 class="adm-card-title">Visibility</h2>
+      <label class="adm-switch"><input type="checkbox" name="is_available" form="product-form" {{ 'checked' if values.is_available }}><span class="adm-switch-ui"></span><span>Available on the website<small>Hidden products can't be found by customers.</small></span></label>
+      <label class="adm-switch"><input type="checkbox" name="is_featured" form="product-form" {{ 'checked' if values.is_featured }}><span class="adm-switch-ui"></span><span>Featured<small>Shown first, and on the home page.</small></span></label>
+    </section>
+
+    <section class="adm-card">
+      <h2 class="adm-card-title">Photos <small>{{ product.images|length if product else 0 }} of {{ max_images }}</small></h2>
+      {% if errors.get('images') %}<p class="adm-error" role="alert">{{ errors.get('images') }}</p>{% endif %}
+      {% if product and product.images %}
+      <ul class="adm-gallery">
+        {% for image in product.images %}
+        <li class="adm-gallery-item">
+          <div class="adm-gallery-img"><img src="{{ url_for('static', filename='uploads/' ~ image.filename) }}" alt="{{ image.alt_text }}" loading="lazy">{% if loop.first %}<span class="adm-gallery-badge">Main</span>{% endif %}</div>
+          <label class="adm-sr-only" for="alt_{{ image.id }}">Describe photo {{ loop.index }}</label>
+          <input id="alt_{{ image.id }}" class="adm-alt" name="alt_{{ image.id }}" form="product-form" maxlength="255" value="{{ image.alt_text }}" placeholder="Describe this photo">
+          <div class="adm-gallery-actions">
+            {% if not loop.first %}
+            <form method="post" action="{{ url_for('admin.product_image_main', product_id=product.id, image_id=image.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="adm-btn adm-btn-secondary adm-btn-xs" type="submit">Make main</button></form>
+            {% endif %}
+            <form method="post" action="{{ url_for('admin.product_image_delete', product_id=product.id, image_id=image.id) }}" data-confirm="Remove this photo?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="adm-btn adm-btn-ghost adm-btn-xs adm-danger" type="submit">Remove</button></form>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <label class="adm-drop" data-drop data-max-bytes="{{ config.MAX_CONTENT_LENGTH }}">
+        <input type="file" name="images" form="product-form" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
+        {{ icon('upload') }}
+        <span><strong>Add photos</strong> or drop them here<small>JPG, PNG or WEBP. Large photos are resized automatically.</small></span>
+      </label>
+      <ul class="adm-previews" data-previews></ul>
+      <p class="adm-hint" data-upload-hint></p>
+    </section>
+
+    {% if product %}
+    <section class="adm-card">
+      <h2 class="adm-card-title">More</h2>
+      <div class="adm-stack">
+        <form method="post" action="{{ url_for('admin.product_duplicate', product_id=product.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="adm-btn adm-btn-secondary adm-btn-block" type="submit">{{ icon('copy') }} Duplicate this product</button></form>
+        <form method="post" action="{{ url_for('admin.product_delete', product_id=product.id) }}" data-confirm="Permanently delete “{{ product.name }}” and its photos?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="adm-btn adm-btn-danger adm-btn-block" type="submit">{{ icon('trash') }} Delete product</button></form>
+      </div>
+      <p class="adm-hint">Website address: <code>/product/{{ product.slug }}</code></p>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+
+<div class="adm-savebar">
+  <a class="adm-btn adm-btn-ghost" href="{{ url_for('admin.products') }}">{{ 'Back to products' if product else 'Cancel' }}</a>
+  <button class="adm-btn adm-btn-primary" type="submit" form="product-form" data-save-btn>{{ 'Save changes' if product else 'Create product' }}</button>
+</div>
+{% endif %}
+{% endblock %}

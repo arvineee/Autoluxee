@@ -1,0 +1,146 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_macros.html" import icon, pill %}
+{% block title %}Overview | AutoLuxe Management{% endblock %}
+{% block crumbs %}<span>Overview</span>{% endblock %}
+{% block page_title %}{{ greeting }}{% endblock %}
+{% block page_sub %}<p class="adm-sub">{{ today_label }}. Here is how your catalogue is doing.</p>{% endblock %}
+{% block page_actions %}
+  <a class="adm-btn adm-btn-secondary" href="{{ url_for('public.home') }}" target="_blank" rel="noopener">{{ icon('external') }} View website</a>
+  <a class="adm-btn adm-btn-primary" href="{{ url_for('admin.product_new') }}">{{ icon('plus') }} Add product</a>
+{% endblock %}
+
+{% block content %}
+{% if demo_count %}
+<div class="adm-banner">
+  <div>{{ icon('alert') }}<p><strong>You're looking at demo data.</strong> {{ demo_count }} sample products and enquiries are loaded so you can try things out. Remove them when you're ready to add your own.</p></div>
+  <form method="post" action="{{ url_for('admin.demo_remove') }}" data-confirm="Remove all demo products, their photos and the sample enquiries? Your own products are not affected.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="adm-btn adm-btn-secondary adm-btn-sm" type="submit">Remove demo data</button>
+  </form>
+</div>
+{% endif %}
+
+<section class="adm-kpis" aria-label="Key numbers">
+  <a class="adm-kpi" href="{{ url_for('admin.products', status='available') }}">
+    <span class="adm-kpi-icon tone-blue">{{ icon('box') }}</span>
+    <span class="adm-kpi-label">Products on the website</span>
+    <strong class="adm-kpi-value">{{ live_count }}</strong>
+    <span class="adm-kpi-note">{{ product_total }} in total{% if hidden_count %} · {{ hidden_count }} hidden{% endif %}</span>
+  </a>
+  <a class="adm-kpi" href="{{ url_for('admin.enquiries', status='new') }}">
+    <span class="adm-kpi-icon tone-amber">{{ icon('mail') }}</span>
+    <span class="adm-kpi-label">New enquiries</span>
+    <strong class="adm-kpi-value">{{ enquiry_new }}</strong>
+    <span class="adm-kpi-note">{{ enquiry_week }} received in the last 7 days</span>
+  </a>
+  <a class="adm-kpi" href="{{ url_for('admin.products', status='featured') }}">
+    <span class="adm-kpi-icon tone-violet">{{ icon('star') }}</span>
+    <span class="adm-kpi-label">Featured products</span>
+    <strong class="adm-kpi-value">{{ featured_count }}</strong>
+    <span class="adm-kpi-note">Shown on the home page</span>
+  </a>
+  <a class="adm-kpi" href="{{ url_for('admin.categories') }}">
+    <span class="adm-kpi-icon tone-green">{{ icon('layers') }}</span>
+    <span class="adm-kpi-label">Categories</span>
+    <strong class="adm-kpi-value">{{ category_total }}</strong>
+    <span class="adm-kpi-note">{{ new_this_week }} product{{ '' if new_this_week == 1 else 's' }} added this week</span>
+  </a>
+</section>
+
+<div class="adm-grid">
+  <section class="adm-card adm-span-2" aria-labelledby="chart-title">
+    <header class="adm-card-head">
+      <div><h2 id="chart-title">Enquiries, last 14 days</h2><p>{{ series_total }} in total</p></div>
+      <a class="adm-link" href="{{ url_for('admin.enquiries') }}">All enquiries</a>
+    </header>
+    <div class="adm-chart" role="img" aria-label="Bar chart of enquiries received each day over the last 14 days. {{ series_total }} in total.">
+      {% for point in series %}
+      <div class="adm-bar{{ ' is-today' if point.today }}" data-tip="{{ point.label }}: {{ point.count }} enquir{{ 'y' if point.count == 1 else 'ies' }}" tabindex="0">
+        <span class="adm-bar-val">{{ point.count if point.count else '' }}</span>
+        <span class="adm-bar-track"><span class="adm-bar-fill" style="height: {{ point.height }}%"></span></span>
+        <span class="adm-bar-day">{{ point.day }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <table class="adm-sr-only"><caption>Enquiries per day</caption><tbody>{% for point in series %}<tr><th>{{ point.label }}</th><td>{{ point.count }}</td></tr>{% endfor %}</tbody></table>
+  </section>
+
+  <section class="adm-card" aria-labelledby="attn-title">
+    <header class="adm-card-head"><div><h2 id="attn-title">Needs your attention</h2><p>Quick wins to keep the shop tidy</p></div></header>
+    {% if attention %}
+    <ul class="adm-todo">
+      {% for item in attention %}
+      <li class="tone-{{ item.tone }}">
+        <span class="adm-todo-count">{{ item.count }}</span>
+        <span class="adm-todo-text">{{ item.text }}</span>
+        <a class="adm-link" href="{{ item.url }}">{{ item.cta }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="adm-empty adm-empty-sm">{{ icon('check') }}<p><strong>All caught up</strong>Nothing needs attention right now.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="adm-card adm-span-2" aria-labelledby="enq-title">
+    <header class="adm-card-head"><div><h2 id="enq-title">Latest enquiries</h2><p>Reply on WhatsApp or by phone</p></div><a class="adm-link" href="{{ url_for('admin.enquiries') }}">View all</a></header>
+    {% if recent_enquiries %}
+    <ul class="adm-list">
+      {% for item in recent_enquiries %}
+      <li>
+        <span class="adm-initial">{{ item.name[:1]|upper }}</span>
+        <div class="adm-list-main"><strong>{{ item.subject }}</strong><small>{{ item.name }} · {{ item.created_at|timeago }}</small></div>
+        {{ pill(item.status|title, {'new': 'blue', 'read': 'muted', 'closed': 'green'}.get(item.status, 'muted')) }}
+        <a class="adm-icon-btn" href="https://wa.me/{{ item.phone|wa_number }}" target="_blank" rel="noopener" aria-label="Reply to {{ item.name }} on WhatsApp" title="WhatsApp">{{ icon('chat') }}</a>
+        <a class="adm-icon-btn" href="tel:{{ item.phone|replace(' ', '') }}" aria-label="Call {{ item.name }}" title="Call">{{ icon('phone') }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="adm-empty adm-empty-sm">{{ icon('mail') }}<p><strong>No enquiries yet</strong>Messages from the website contact form will appear here.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="adm-card" aria-labelledby="cat-title">
+    <header class="adm-card-head"><div><h2 id="cat-title">Products by category</h2><p>{{ product_total }} products</p></div></header>
+    <ul class="adm-hbars">
+      {% for id, name, active, count in by_category %}
+      <li>
+        <a href="{{ url_for('admin.products', category=id) }}"><span class="adm-hbar-name">{{ name }}{% if not active %} <em>(hidden)</em>{% endif %}</span><span class="adm-hbar-val">{{ count }}</span></a>
+        <span class="adm-hbar-track"><span class="adm-hbar-fill" style="width: {{ (count / category_peak * 100)|round|int }}%"></span></span>
+      </li>
+      {% else %}
+      <li class="adm-muted">No categories yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="adm-card adm-span-2" aria-labelledby="prod-title">
+    <header class="adm-card-head"><div><h2 id="prod-title">Recently updated products</h2><p>Jump back into your latest edits</p></div><a class="adm-link" href="{{ url_for('admin.products', sort='updated') }}">All products</a></header>
+    {% if recent_products %}
+    <div class="adm-thumbs">
+      {% for product in recent_products %}
+      <a class="adm-thumb" href="{{ url_for('admin.product_edit', product_id=product.id) }}">
+        <span class="adm-thumb-img">{% if product.images %}<img src="{{ url_for('static', filename='uploads/' ~ product.images[0].filename) }}" alt="" loading="lazy">{% else %}{{ icon('image') }}{% endif %}</span>
+        <strong>{{ product.name }}</strong>
+        <small>{{ product.price_kes|kes if product.price_kes is not none else 'Price on enquiry' }}{% if not product.is_available %} · Hidden{% endif %}</small>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="adm-empty adm-empty-sm">{{ icon('box') }}<p><strong>No products yet</strong><a class="adm-link" href="{{ url_for('admin.product_new') }}">Add your first product</a></p></div>
+    {% endif %}
+  </section>
+
+  <section class="adm-card" aria-labelledby="act-title">
+    <header class="adm-card-head"><div><h2 id="act-title">Recent activity</h2><p>What your team did lately</p></div><a class="adm-link" href="{{ url_for('admin.activity') }}">Full log</a></header>
+    <ul class="adm-feed">
+      {% for log in recent_activity %}
+      <li><span class="adm-feed-dot"></span><div><strong>{{ log.action|replace('.', ' · ') }}</strong><small>{{ log.details or '—' }}</small><time>{{ log.created_at|timeago }}{% if log.user %} · {{ log.user.email }}{% endif %}</time></div></li>
+      {% else %}
+      <li class="adm-muted">No activity yet.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

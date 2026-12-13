@@ -1,0 +1,23 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_macros.html" import icon %}
+{% block title %}{{ 'Edit' if category else 'New' }} category | AutoLuxe Admin{% endblock %}
+{% block crumbs %}<span>Catalogue</span>{{ icon('chevron', 'adm-crumb-sep') }}<a href="{{ url_for('admin.categories') }}">Categories</a>{{ icon('chevron', 'adm-crumb-sep') }}<span>{{ 'Edit' if category else 'New' }}</span>{% endblock %}
+{% block page_title %}{{ 'Edit category' if category else 'Add category' }}{% endblock %}
+{% block content %}
+<form method="post" class="adm-card adm-narrow" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="adm-field">
+    <label for="name">Category name</label>
+    <input id="name" name="name" maxlength="100" required value="{{ values.name }}" placeholder="e.g. Seat Covers" autofocus>
+  </div>
+  <div class="adm-field">
+    <label for="description">Description <small>(optional)</small></label>
+    <textarea id="description" name="description" rows="4" placeholder="A sentence about what customers will find here.">{{ values.description }}</textarea>
+  </div>
+  <label class="adm-switch"><input type="checkbox" name="is_active" {{ 'checked' if values.is_active }}><span class="adm-switch-ui"></span><span>Visible on the website<small>Hidden categories and their products can't be browsed.</small></span></label>
+  <div class="adm-form-actions">
+    <button class="adm-btn adm-btn-primary" type="submit">Save category</button>
+    <a class="adm-btn adm-btn-ghost" href="{{ url_for('admin.categories') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

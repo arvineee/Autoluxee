@@ -1,0 +1,35 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_macros.html" import icon, pill %}
+{% block title %}Team access | AutoLuxe Admin{% endblock %}
+{% block crumbs %}<span>Administration</span>{{ icon('chevron', 'adm-crumb-sep') }}<span>Team access</span>{% endblock %}
+{% block page_title %}Team access{% endblock %}
+{% block page_sub %}<p class="adm-sub">People who can sign in and manage the catalogue.</p>{% endblock %}
+{% block content %}
+<div class="adm-two">
+  <section class="adm-card adm-card-flush">
+    <header class="adm-card-head adm-pad"><div><h2>Administrators</h2><p>{{ admins|length }} account{{ '' if admins|length == 1 else 's' }}</p></div></header>
+    <ul class="adm-list adm-pad">
+      {% for admin in admins %}
+      <li>
+        <span class="adm-initial">{{ admin.email[:1]|upper }}</span>
+        <div class="adm-list-main"><strong>{{ admin.email }}{% if admin.id == current_user.id %} <em>(you)</em>{% endif %}</strong><small>Added {{ (admin.created_at|local_dt).strftime('%d %b %Y') }}</small></div>
+        {{ pill('Active' if admin.is_active else 'Disabled', 'green' if admin.is_active else 'muted') }}
+        {% if admin.id != current_user.id %}
+        <form method="post" action="{{ url_for('admin.team_toggle', user_id=admin.id) }}" {% if admin.is_active %}data-confirm="Disable {{ admin.email }}? They will no longer be able to sign in."{% endif %}><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="adm-btn adm-btn-secondary adm-btn-sm" type="submit">{{ 'Disable' if admin.is_active else 'Enable' }}</button></form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="adm-card">
+    <h2 class="adm-card-title">Add an administrator</h2>
+    <p class="adm-hint">They can sign in right away. Share the password securely and ask them to change it from “My account”.</p>
+    <form method="post" action="{{ url_for('admin.team_new') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="adm-field"><label for="email">Email address</label><input id="email" type="email" name="email" maxlength="254" required autocomplete="off"></div>
+      <div class="adm-field"><label for="password">Temporary password</label><input id="password" type="password" name="password" minlength="12" required autocomplete="new-password"><span class="adm-hint">At least 12 characters.</span></div>
+      <button class="adm-btn adm-btn-primary adm-btn-block" type="submit">Create administrator</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

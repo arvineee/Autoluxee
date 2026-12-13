@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Product Catalogue | AutoLuxe Interiors{% endblock %}
+{% block meta_description %}Browse the AutoLuxe Interiors catalogue: seat covers, floor mats, steering covers, upholstery materials, vinyl wraps and automotive accessories.{% endblock %}
+{% block content %}
+<section class="catalogue-intro"><div class="max-w-7xl mx-auto px-5 py-16"><p class="eyebrow">Discover your next upgrade</p><h1>Our <span class="blue-gradient">catalogue.</span></h1><p>Quality accessories and styling details for a cabin and exterior that feel unmistakably yours.</p></div></section>
+<section class="max-w-7xl mx-auto px-5 py-12">
+  <form id="catalogue-filter" class="catalogue-filter" method="get" action="{{ url_for('public.catalogue') }}">
+    <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="catalogue-search" name="q" value="{{ search }}" placeholder="Search products..." autocomplete="off" aria-label="Search products"></label>
+    <select id="catalogue-category" name="category" class="field" aria-label="Filter by category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select>
+    <button class="primary-btn" type="submit">Search</button>
+  </form>
+  <div class="catalogue-results-heading"><p id="catalogue-count" aria-live="polite">{{ products|length }} product{% if products|length != 1 %}s{% endif %}</p><span>Prices in KES where displayed</span></div>
+  <div id="catalogue-products" class="product-grid">
+    {% for product in products %}{% include "public/_product_card.html" %}{% else %}<div class="empty-state"><h2>No products found</h2><p>Try another search or contact our team for assistance.</p><a class="secondary-btn mt-4 inline-block" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ whatsapp_number }}">Ask us on WhatsApp ↗</a></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/catalogue.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_macros.html" import icon, pill %}
+{% block title %}Products | AutoLuxe Admin{% endblock %}
+{% block crumbs %}<span>Catalogue</span>{{ icon('chevron', 'adm-crumb-sep') }}<span>Products</span>{% endblock %}
+{% block page_title %}Products{% endblock %}
+{% block page_sub %}<p class="adm-sub">{{ counts.all }} product{{ '' if counts.all == 1 else 's' }} in your catalogue. Click a product to edit it.</p>{% endblock %}
+{% block page_actions %}<a class="adm-btn adm-btn-primary" href="{{ url_for('admin.product_new') }}">{{ icon('plus') }} Add product</a>{% endblock %}
+
+{% block content %}
+{% set here = request.full_path.rstrip('?') %}
+<section class="adm-card adm-card-flush">
+  <div class="adm-tabs" role="tablist" aria-label="Filter by status">
+    {% for key, label, value in [('all', 'All', counts.all), ('available', 'On the website', counts.available), ('unavailable', 'Hidden', counts.unavailable), ('featured', 'Featured', counts.featured)] %}
+    <a class="adm-tab {{ 'is-active' if status == key and not issue }}" href="{{ url_for('admin.products', **dict(keep, status=key if key != 'all' else None, issue=None, page=None)) }}">{{ label }} <b>{{ value }}</b></a>
+    {% endfor %}
+    {% if issue %}<span class="adm-tab is-active">{{ 'No photo' if issue == 'no_image' else 'Price on enquiry' }} <a href="{{ url_for('admin.products', **dict(keep, issue=None)) }}" aria-label="Clear filter">{{ icon('x') }}</a></span>{% endif %}
+  </div>
+
+  <form class="adm-toolbar" method="get" action="{{ url_for('admin.products') }}">
+    <label class="adm-search">{{ icon('search') }}<input type="search" name="q" value="{{ q }}" placeholder="Search by name or description" aria-label="Search products"></label>
+    <select name="category" aria-label="Category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if selected_category == c.id }}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select name="sort" aria-label="Sort by">
+      {% for key, label in [('newest', 'Newest first'), ('updated', 'Recently updated'), ('name', 'Name A–Z'), ('price_asc', 'Price: low to high'), ('price_desc', 'Price: high to low')] %}
+      <option value="{{ key }}" {{ 'selected' if sort == key }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if status != 'all' %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    {% if issue %}<input type="hidden" name="issue" value="{{ issue }}">{% endif %}
+    <button class="adm-btn adm-btn-secondary" type="submit">Apply</button>
+    {% if q or selected_category %}<a class="adm-link" href="{{ url_for('admin.products', **dict(keep, q=None, category=None)) }}">Clear</a>{% endif %}
+  </form>
+
+  <form id="bulk-form" class="adm-bulk" method="post" action="{{ url_for('admin.product_bulk') }}" data-bulk hidden>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ here }}">
+    <strong><span data-bulk-count>0</span> selected</strong>
+    <select name="action" aria-label="Bulk action" required>
+      <option value="">Choose an action…</option>
+      <option value="available">Show on website</option>
+      <option value="unavailable">Hide from website</option>
+      <option value="feature">Mark as featured</option>
+      <option value="unfeature">Remove featured</option>
+      <option value="delete">Delete permanently</option>
+    </select>
+    <button class="adm-btn adm-btn-primary adm-btn-sm" type="submit" data-bulk-submit>Apply</button>
+  </form>
+
+  {% if products %}
+  <div class="adm-table-wrap">
+    <table class="adm-table adm-products">
+      <thead><tr>
+        <th class="col-check"><input type="checkbox" data-select-all aria-label="Select all on this page"></th>
+        <th>Product</th><th>Price</th><th>Visibility</th><th class="col-actions"><span class="adm-sr-only">Actions</span></th>
+      </tr></thead>
+      <tbody>
+      {% for p in products %}
+      <tr>
+        <td class="col-check"><input type="checkbox" name="ids" value="{{ p.id }}" form="bulk-form" data-row-check aria-label="Select {{ p.name }}"></td>
+        <td data-label="Product">
+          <a class="adm-product" href="{{ url_for('admin.product_edit', product_id=p.id) }}">
+            <span class="adm-product-img">{% if p.images %}<img src="{{ url_for('static', filename='uploads/' ~ p.images[0].filename) }}" alt="" loading="lazy">{% else %}{{ icon('image') }}{% endif %}</span>
+            <span class="adm-product-text"><strong>{{ p.name }}</strong><small>{{ p.category.name }}{% if p.images|length > 1 %} · {{ p.images|length }} photos{% elif not p.images %} · <em class="adm-warn-text">No photo</em>{% endif %}</small></span>
+          </a>
+        </td>
+        <td data-label="Price">{% if p.price_kes is none %}<span class="adm-muted">On enquiry</span>{% else %}<span class="adm-num">{{ p.price_kes|kes }}</span>{% if not p.is_price_visible %}<small class="adm-muted"> hidden</small>{% endif %}{% endif %}</td>
+        <td data-label="Visibility">
+          <div class="adm-toggles">
+            <form method="post" action="{{ url_for('admin.product_toggle', product_id=p.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="field" value="is_available"><input type="hidden" name="next" value="{{ here }}">
+              <button type="submit" class="adm-chip {{ 'is-on' if p.is_available }}" title="Click to {{ 'hide from' if p.is_available else 'show on' }} the website" aria-pressed="{{ 'true' if p.is_available else 'false' }}">{{ 'On website' if p.is_available else 'Hidden' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.product_toggle', product_id=p.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="field" value="is_featured"><input type="hidden" name="next" value="{{ here }}">
+              <button type="submit" class="adm-chip adm-chip-star {{ 'is-on' if p.is_featured }}" title="{{ 'Remove from' if p.is_featured else 'Add to' }} featured products" aria-pressed="{{ 'true' if p.is_featured else 'false' }}">{{ icon('star') }}<span class="adm-sr-only">Featured</span></button>
+            </form>
+          </div>
+        </td>
+        <td class="col-actions">
+          <a class="adm-icon-btn" href="{{ url_for('admin.product_edit', product_id=p.id) }}" title="Edit" aria-label="Edit {{ p.name }}">{{ icon('edit') }}</a>
+          {% if p.is_available and p.category.is_active %}<a class="adm-icon-btn" href="{{ url_for('public.product_detail', slug=p.slug) }}" target="_blank" rel="noopener" title="View on website" aria-label="View {{ p.name }} on the website">{{ icon('eye') }}</a>{% endif %}
+          <form method="post" action="{{ url_for('admin.product_duplicate', product_id=p.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="adm-icon-btn" type="submit" title="Duplicate" aria-label="Duplicate {{ p.name }}">{{ icon('copy') }}</button></form>
+          <form method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}" data-confirm="Permanently delete “{{ p.name }}” and its photos?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="adm-icon-btn adm-danger" type="submit" title="Delete" aria-label="Delete {{ p.name }}">{{ icon('trash') }}</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+  <nav class="adm-pager" aria-label="Pages">
+    <span>Page {{ pagination.page }} of {{ pagination.pages }} · {{ pagination.total }} products</span>
+    <div>
+      {% if pagination.has_prev %}<a class="adm-btn adm-btn-secondary adm-btn-sm" href="{{ url_for('admin.products', **dict(keep, page=pagination.prev_num)) }}">Previous</a>{% endif %}
+      {% if pagination.has_next %}<a class="adm-btn adm-btn-secondary adm-btn-sm" href="{{ url_for('admin.products', **dict(keep, page=pagination.next_num)) }}">Next</a>{% endif %}
+    </div>
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="adm-empty">{{ icon('box') }}
+    <p><strong>{% if q or selected_category or issue or status != 'all' %}No products match these filters{% else %}Your catalogue is empty{% endif %}</strong>
+    {% if q or selected_category or issue or status != 'all' %}Try clearing a filter or searching for something else.{% else %}Add your first product, or load sample products with <code>flask seed-demo</code>.{% endif %}</p>
+    <a class="adm-btn adm-btn-primary" href="{{ url_for('admin.product_new') }}">{{ icon('plus') }} Add product</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

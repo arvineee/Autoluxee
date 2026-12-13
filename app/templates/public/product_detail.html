@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | AutoLuxe Interiors{% endblock %}
+{% block meta_description %}{{ product.description|striptags|truncate(155) }} Shop and enquire about {{ product.name }} from AutoLuxe Interiors.{% endblock %}
+{% block og_image_url %}{% if product.images %}{{ site_url }}{{ url_for('static', filename='uploads/' ~ product.images[0].filename) }}{% else %}{{ share_image }}{% endif %}{% endblock %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-5 py-10">
+  <nav class="text-sm text-slate-500 mb-8" aria-label="Breadcrumb"><a href="{{ url_for('public.home') }}">Home</a> / <a href="{{ url_for('public.catalogue') }}">Catalogue</a> / <span class="text-slate-300">{{ product.name }}</span></nav>
+  <div class="detail-layout">
+    <div class="detail-gallery">
+      {% if product.images %}{% for image in product.images %}<img src="{{ url_for('static', filename='uploads/' ~ image.filename) }}" alt="{{ image.alt_text or product.name }}" loading="{% if loop.first %}eager{% else %}lazy{% endif %}">{% endfor %}
+      {% else %}<div class="detail-placeholder"><span>AutoLuxe</span><small>Product image coming soon</small></div>{% endif %}
+    </div>
+    <div class="detail-copy"><p class="eyebrow">{{ product.category.name }}</p><h1>{{ product.name }}</h1><p class="detail-price">{% if product.is_price_visible and product.price_kes is not none %}KES {{ '{:,}'.format(product.price_kes) }}{% else %}Price on enquiry{% endif %}</p><div class="prose-copy">{{ product.description }}</div><a class="primary-btn mt-8 inline-block" target="_blank" rel="noopener noreferrer" href="https://wa.me/{{ whatsapp_number }}?text={{ ('Hello AutoLuxe Interiors, I would like to enquire about ' ~ product.name ~ '. Please share availability and details.')|urlencode }}">Enquire about this product ↗</a><p class="text-xs text-slate-500 mt-4">Contact us to confirm fitment, colours, availability and final quotation.</p></div>
+  </div>
+  {% if related_products %}<section class="pt-20"><div class="section-heading"><div><p class="eyebrow">More to explore</p><h2>Related products</h2></div></div><div class="product-grid">{% for product in related_products %}{% include "public/_product_card.html" %}{% endfor %}</div></section>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_macros.html" import icon %}
+{% block title %}Activity log | AutoLuxe Admin{% endblock %}
+{% block crumbs %}<span>Administration</span>{{ icon('chevron', 'adm-crumb-sep') }}<span>Activity log</span>{% endblock %}
+{% block page_title %}Activity log{% endblock %}
+{% block page_sub %}<p class="adm-sub">The latest 200 actions, including sign-ins. Times are shown in Nairobi time.</p>{% endblock %}
+{% block content %}
+<section class="adm-card adm-card-flush">
+  {% if logs %}
+  <div class="adm-table-wrap">
+    <table class="adm-table">
+      <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th><th>IP address</th></tr></thead>
+      <tbody>
+      {% for log in logs %}
+      <tr>
+        <td data-label="When" class="adm-nowrap">{{ (log.created_at|local_dt).strftime('%d %b %Y, %H:%M') }}</td>
+        <td data-label="Who">{{ log.user.email if log.user else 'Visitor or removed user' }}</td>
+        <td data-label="Action"><code class="adm-code">{{ log.action }}</code></td>
+        <td data-label="Details">{{ log.details }}</td>
+        <td data-label="IP address" class="adm-muted">{{ log.ip_address or '—' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="adm-empty">{{ icon('activity') }}<p><strong>Nothing recorded yet</strong>Sign-ins and changes will appear here.</p></div>{% endif %}
+</section>
+{% endblock %}

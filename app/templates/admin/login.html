@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Administrator sign in | AutoLuxe{% endblock %}
+{% block admin_page_label %}Secure access{% endblock %}
+{% block content %}
+<section class="admin-login-wrap">
+  <div class="admin-login-visual"><div class="admin-login-monogram">AL<span>.</span></div><p>STYLE. COMFORT. LUXURY.</p><small>THE AUTOLUXE MANAGEMENT STUDIO</small></div>
+  <div class="admin-login-card"><p class="eyebrow">RESTRICTED ACCESS</p><h1>Welcome back.</h1><p class="admin-login-sub">Sign in to manage your AutoLuxe storefront.</p>
+  <form method="post" class="mt-7 space-y-5"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="block text-sm text-slate-300">Email address<input required type="email" name="email" autocomplete="username" class="form-input mt-2" placeholder="admin@example.com"></label>
+    <label class="block text-sm text-slate-300">Password<input required type="password" name="password" autocomplete="current-password" class="form-input mt-2" placeholder="Enter your password"></label>
+    <div class="flex items-center justify-between gap-3 text-sm"><label class="flex items-center gap-2 text-slate-400"><input type="checkbox" name="remember"> Remember me for 30 days</label><a class="text-blue-300 hover:text-white" href="{{ url_for('admin.forgot_password') }}">Forgot password?</a></div>
+    <button class="primary-btn w-full" type="submit">Sign in securely <span>↗</span></button>
+  </form><p class="text-xs text-slate-600 mt-7">Authorised administrators only · AutoLuxe Interiors</p></div>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "auth/layout.html" %}
+{% from "admin/_macros.html" import icon %}
+{% block title %}Link expired | AutoLuxe{% endblock %}
+{% block auth_content %}
+<div class="auth-done auth-done-warn">{{ icon('alert') }}</div>
+<h1 class="auth-title">This link no longer works</h1>
+<p class="auth-sub">Reset links expire after 1 hour and can be used once. Request a new one and use the latest email.</p>
+<a class="adm-btn adm-btn-primary adm-btn-block" href="{{ url_for('auth.forgot_password') }}">Send a new link</a>
+<a class="auth-link-center" href="{{ url_for('auth.login') }}">Back to sign in</a>
+{% endblock %}

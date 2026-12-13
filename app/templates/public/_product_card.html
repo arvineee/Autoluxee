@@ -1,0 +1,8 @@
+<article class="product-card">
+  <a href="{{ url_for('public.product_detail', slug=product.slug) }}" class="product-image-wrap">
+    {% if product.images %}<img src="{{ url_for('static', filename='uploads/' ~ product.images[0].filename) }}" alt="{{ product.images[0].alt_text or product.name }}" loading="lazy">{% else %}<div class="product-image-placeholder"><span>AutoLuxe</span></div>{% endif %}
+    {% if product.is_featured %}<span class="product-ribbon">Featured</span>{% endif %}
+  </a>
+  <div class="product-card-body"><p class="eyebrow">{{ product.category.name }}</p><h3><a href="{{ url_for('public.product_detail', slug=product.slug) }}">{{ product.name }}</a></h3><p class="product-description">{{ product.description|truncate(115) }}</p>
+  <div class="product-card-bottom"><strong>{% if product.is_price_visible and product.price_kes is not none %}KES {{ '{:,}'.format(product.price_kes) }}{% else %}Price on enquiry{% endif %}</strong><a href="{{ url_for('public.product_detail', slug=product.slug) }}" aria-label="View {{ product.name }}">View details ↗</a></div></div>
+</article>

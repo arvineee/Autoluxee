@@ -1,0 +1,15 @@
+{% macro icon(name, class="") -%}
+<svg class="i {{ class }}" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro field_error(errors, name) -%}
+{% if errors and errors.get(name) %}<span class="adm-error" role="alert">{{ errors[name] }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro pill(text, tone="muted") -%}
+<span class="adm-pill adm-pill-{{ tone }}">{{ text }}</span>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}

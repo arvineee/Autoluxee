@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% from "admin/_macros.html" import icon %}
+{% block tailwind %}{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block body_class %}adm{% endblock %}
+{% block body %}
+{% include "admin/_icons.html" %}
+{% set ep = request.endpoint or '' %}
+<a class="adm-skip" href="#main">Skip to content</a>
+<div class="adm-shell" data-shell>
+  <aside class="adm-sidebar" id="adm-sidebar" aria-label="Admin navigation">
+    <a class="adm-brand" href="{{ url_for('admin.dashboard') }}">
+      <img class="adm-brand-mark" src="{{ url_for('static', filename='brand/icon-96.png') }}" width="38" height="38" alt="">
+      <span><strong>AutoLuxe</strong><small>Management studio</small></span>
+    </a>
+    <nav class="adm-nav">
+      <p class="adm-nav-label">Catalogue</p>
+      <a class="adm-nav-link {{ 'is-active' if ep == 'admin.dashboard' }}" href="{{ url_for('admin.dashboard') }}">{{ icon('grid') }}<span>Overview</span></a>
+      <a class="adm-nav-link {{ 'is-active' if ep.startswith('admin.product') }}" href="{{ url_for('admin.products') }}">{{ icon('box') }}<span>Products</span></a>
+      <a class="adm-nav-link {{ 'is-active' if ep.startswith('admin.categor') }}" href="{{ url_for('admin.categories') }}">{{ icon('layers') }}<span>Categories</span></a>
+      <p class="adm-nav-label">Customers</p>
+      <a class="adm-nav-link {{ 'is-active' if ep.startswith('admin.enquir') }}" href="{{ url_for('admin.enquiries') }}">{{ icon('mail') }}<span>Enquiries</span>{% if new_enquiry_count %}<b class="adm-badge">{{ new_enquiry_count }}</b>{% endif %}</a>
+      <p class="adm-nav-label">Administration</p>
+      <a class="adm-nav-link {{ 'is-active' if ep == 'admin.team' }}" href="{{ url_for('admin.team') }}">{{ icon('users') }}<span>Team access</span></a>
+      <a class="adm-nav-link {{ 'is-active' if ep == 'admin.activity' }}" href="{{ url_for('admin.activity') }}">{{ icon('activity') }}<span>Activity log</span></a>
+      <a class="adm-nav-link {{ 'is-active' if ep == 'admin.account' }}" href="{{ url_for('admin.account') }}">{{ icon('key') }}<span>My account</span></a>
+    </nav>
+    <a class="adm-sidebar-foot" href="{{ url_for('public.home') }}" target="_blank" rel="noopener">{{ icon('external') }}<span>View live website</span></a>
+  </aside>
+  <div class="adm-scrim" data-nav-close hidden></div>
+
+  <div class="adm-main">
+    <header class="adm-topbar">
+      <button class="adm-icon-btn adm-menu-btn" type="button" data-nav-open aria-controls="adm-sidebar" aria-expanded="false" aria-label="Open menu">{{ icon('menu') }}</button>
+      <div class="adm-crumbs">{% block crumbs %}<span>AutoLuxe</span>{% endblock %}</div>
+      <details class="adm-user" data-menu>
+        <summary aria-label="Account menu">
+          <span class="adm-avatar">{{ current_user.email[:1]|upper }}</span>
+          <span class="adm-user-name">{{ current_user.email }}</span>
+          {{ icon('chevron', 'adm-user-caret') }}
+        </summary>
+        <div class="adm-menu">
+          <p class="adm-menu-head"><strong>Administrator</strong><small>{{ current_user.email }}</small></p>
+          <a href="{{ url_for('admin.account') }}">{{ icon('key') }} Password &amp; account</a>
+          <a href="{{ url_for('public.home') }}" target="_blank" rel="noopener">{{ icon('external') }} View website</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">{{ icon('logout') }} Sign out</button>
+          </form>
+        </div>
+      </details>
+    </header>
+
+    <main class="adm-content" id="main">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="adm-flashes" role="status" aria-live="polite">
+          {% for category, message in messages %}
+          <div class="adm-flash adm-flash-{{ category if category in ('success','error') else 'info' }}" data-flash>
+            {{ icon('check' if category == 'success' else 'alert') }}<span>{{ message }}</span>
+            <button type="button" class="adm-flash-x" data-flash-close aria-label="Dismiss">{{ icon('x') }}</button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+      <div class="adm-page-head">
+        <div>
+          <h1>{% block page_title %}{% endblock %}</h1>
+          {% block page_sub %}{% endblock %}
+        </div>
+        <div class="adm-page-actions">{% block page_actions %}{% endblock %}</div>
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>{% block page_scripts %}{% endblock %}{% endblock %}

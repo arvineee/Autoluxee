@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "admin/_macros.html" import icon %}
+{% block tailwind %}{% endblock %}
+{% block robots %}noindex,nofollow{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"><meta name="referrer" content="no-referrer">{% endblock %}
+{% block body_class %}adm auth-body{% endblock %}
+{% block body %}
+{% include "admin/_icons.html" %}
+<div class="auth">
+  <aside class="auth-art" aria-hidden="true">
+    <div class="auth-art-top"><img class="adm-brand-mark" src="{{ url_for('static', filename='brand/icon-96.png') }}" width="38" height="38" alt=""><span>AutoLuxe Interiors</span></div>
+    <div class="auth-art-copy">
+      <p class="auth-art-line">Style.<br>Comfort.<br>Luxury.</p>
+      <p class="auth-art-sub">Manage your catalogue, photos and customer enquiries in one place.</p>
+    </div>
+    <svg class="auth-art-stitch" viewBox="0 0 400 400" fill="none"><path d="M-20 340 C 90 200, 150 380, 260 230 S 380 120, 430 60" stroke="currentColor" stroke-width="2" stroke-dasharray="9 9" stroke-linecap="round"/><path d="M-20 390 C 110 250, 170 420, 280 280 S 390 170, 440 110" stroke="currentColor" stroke-width="1" stroke-dasharray="3 9" stroke-linecap="round" opacity=".6"/></svg>
+  </aside>
+  <main class="auth-panel" id="main">
+    <div class="auth-box">
+      <a class="auth-back" href="{{ url_for('public.home') }}">{{ icon('arrow', 'flip') }} Back to website</a>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="adm-flash adm-flash-{{ category if category in ('success','error') else 'info' }}" role="alert">{{ icon('check' if category == 'success' else 'alert') }}<span>{{ message }}</span></div>
+        {% endfor %}
+      {% endwith %}
+      {% block auth_content %}{% endblock %}
+      <p class="auth-foot">{{ business_name }} · Authorised users only</p>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>{% endblock %}

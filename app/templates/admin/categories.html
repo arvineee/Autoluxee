@@ -1,0 +1,33 @@
+{% extends "admin/layout.html" %}
+{% from "admin/_macros.html" import icon, pill %}
+{% block title %}Categories | AutoLuxe Admin{% endblock %}
+{% block crumbs %}<span>Catalogue</span>{{ icon('chevron', 'adm-crumb-sep') }}<span>Categories</span>{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block page_sub %}<p class="adm-sub">Collections that customers browse on the website.</p>{% endblock %}
+{% block page_actions %}<a class="adm-btn adm-btn-primary" href="{{ url_for('admin.category_new') }}">{{ icon('plus') }} Add category</a>{% endblock %}
+{% block content %}
+<section class="adm-card adm-card-flush">
+  {% if rows %}
+  <div class="adm-table-wrap">
+    <table class="adm-table">
+      <thead><tr><th>Name</th><th>Products</th><th>Status</th><th class="col-actions"><span class="adm-sr-only">Actions</span></th></tr></thead>
+      <tbody>
+      {% for category, count in rows %}
+      <tr>
+        <td data-label="Name"><a class="adm-cell-link" href="{{ url_for('admin.category_edit', category_id=category.id) }}"><strong>{{ category.name }}</strong><small>{{ category.description|truncate(90) if category.description else '/' ~ category.slug }}</small></a></td>
+        <td data-label="Products"><a class="adm-link" href="{{ url_for('admin.products', category=category.id) }}">{{ count }} product{{ '' if count == 1 else 's' }}</a></td>
+        <td data-label="Status">{{ pill('Visible' if category.is_active else 'Hidden', 'green' if category.is_active else 'muted') }}</td>
+        <td class="col-actions">
+          <a class="adm-icon-btn" href="{{ url_for('admin.category_edit', category_id=category.id) }}" title="Edit" aria-label="Edit {{ category.name }}">{{ icon('edit') }}</a>
+          {% if count == 0 %}<form method="post" action="{{ url_for('admin.category_delete', category_id=category.id) }}" data-confirm="Delete the category “{{ category.name }}”?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="adm-icon-btn adm-danger" type="submit" title="Delete" aria-label="Delete {{ category.name }}">{{ icon('trash') }}</button></form>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="adm-empty">{{ icon('layers') }}<p><strong>No categories yet</strong>Add a category such as “Seat Covers”, then put products in it.</p><a class="adm-btn adm-btn-primary" href="{{ url_for('admin.category_new') }}">{{ icon('plus') }} Add category</a></div>
+  {% endif %}
+</section>
+{% endblock %}
