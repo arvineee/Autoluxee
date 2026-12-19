@@ -34,6 +34,6 @@ def test_reset_token_rejects_tampering_wrong_key_and_expiry():
 def test_password_rules():
     assert password_problem("short")
     assert password_problem("a" * 300)
-    assert password_problem("a-long-enough-password", "different")
+    assert password_problem("abcdefgh", "different")
     assert password_problem("password1234")
-    assert password_problem("a-long-enough-password", "a-long-enough-password") is None
+    assert password_problem("abcdefgh", "abcdefgh") is None
