@@ -43,8 +43,8 @@ def fingerprint_matches(password_hash, fingerprint):
 
 def password_problem(password, confirm=None):
     """Return a human-readable problem with a new password, or None when it is fine."""
-    if len(password) < 12:
-        return "Use at least 12 characters."
+    if not isinstance(password, str) or len(password) < 8:
+        return "Use at least 8 characters."
     if len(password) > 256:
         return "Use 256 characters or fewer."
     if confirm is not None and password != confirm:
