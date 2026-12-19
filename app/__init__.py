@@ -11,8 +11,11 @@ def create_app(config_class=Config):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(config_class)
 
-    if not app.config.get("SECRET_KEY"):
+    secret_key = app.config.get("SECRET_KEY")
+    if not secret_key:
         raise RuntimeError("SECRET_KEY is required. Copy .env.example to .env and set a unique secret.")
+    if not app.testing and (len(secret_key) < 32 or secret_key == "replace-with-a-long-random-secret"):
+        raise RuntimeError("Use a unique SECRET_KEY of at least 32 characters in production.")
 
     Path(app.instance_path).mkdir(parents=True, exist_ok=True)
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True) if app.config.get("UPLOAD_FOLDER") else None
@@ -34,8 +37,6 @@ def create_app(config_class=Config):
     app.register_blueprint(public_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp, url_prefix="/admin")
-    # Signed-in administrators click around a lot; the site-wide default limit is for visitors.
-    limiter.exempt(admin_bp)
     register_commands(app)
 
     # ---- root-level files: favicon, web manifest, robots.txt, sitemap.xml ----
@@ -82,6 +83,17 @@ def create_app(config_class=Config):
                        for loc, mod in urls)
         xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{rows}</urlset>'
         return Response(xml, mimetype="application/xml")
+
+    @app.after_request
+    def apply_security_headers(response):
+        # Conservative browser protections that do not break the current CDN-based frontend.
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if request.is_secure:
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        return response
 
     @app.template_filter("local_dt")
     def local_dt_filter(value):
