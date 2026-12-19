@@ -3,11 +3,11 @@
 **Project:** AutoLuxe Interiors  
 **Review scope:** Repository source, configuration, authentication, administration, public routes, templates, data models, migrations and existing tests.  
 **Review date:** 19 December 2026  
-**Status:** Source review and targeted hardening changes committed. Runtime verification and production deployment verification remain outstanding.
+**Status:** Ongoing hardening review. Runtime verification and production deployment verification remain outstanding.
 
 ## Executive summary
 
-AutoLuxe is a Flask application for a premium automotive-interiors catalogue and customer enquiries. It is not currently an e-commerce application: the reviewed code has no checkout, cart or payment workflow, and customer account registration is disabled by configuration.
+AutoLuxe is a Flask application for a premium automotive-interiors catalogue and customer enquiries. It is not currently an e-commerce application: the reviewed code has no checkout, cart or payment workflow, and the first administrator is bootstrapped through a one-time registration flow. Customer registration is disabled until an administrator enables it.
 
 The project already has a useful modular foundation: public, authentication and administration blueprints; SQLAlchemy models; migrations; CLI commands; image processing; enquiry management; audit logging; and automated tests. The admin sign-in route is implemented at `/login`, with `/admin/login` retained as a compatibility route.
 
@@ -51,7 +51,7 @@ This review added baseline hardening and made the admin entry point explicit. It
 - Image uploads are decoded and re-encoded as WEBP; file extensions are allow-listed; image dimensions and per-product image counts are limited.
 - Uploaded files and local instance data are excluded by `.gitignore`.
 - Administrative actions are written to an audit log.
-- Customer registration is disabled (`CUSTOMER_ACCOUNTS_ENABLED=False`).
+- The first administrator registration is one-time; subsequent public registrations create customer accounts only when the database-backed registration switch is enabled.
 
 ## Findings and remaining work
 
@@ -92,7 +92,7 @@ This review added baseline hardening and made the admin entry point explicit. It
 
 The current application should remain a **catalogue and enquiry website**, not an online store. Keep the following disabled or absent for this phase:
 
-- Customer self-registration and customer accounts.
+- Public customer registration remains disabled unless an administrator enables it in Team access.
 - Shopping cart and checkout.
 - Payment gateways and payment collection.
 - Order fulfilment and transaction workflows.
@@ -105,7 +105,7 @@ Future commerce can be introduced later as a separate module with its own threat
 - Compatibility URL: `/admin/login`.
 - Shared sign-in URL: `/login`.
 - Dashboard: `/admin/`.
-- First administrator: create through the Flask CLI command `flask --app run.py create-admin`.
+- First administrator: the initial one-time registration at `/register` creates the first admin, then closes automatically. Alternatively, use the CLI command `flask --app run.py create-admin`.
 
 Do not publish administrator credentials or put passwords in source control, issue comments or deployment logs.
 

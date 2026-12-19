@@ -42,6 +42,9 @@ class User(UserMixin, db.Model):
 @login_manager.user_loader
 def load_user(user_id):
     try:
-        return db.session.get(User, int(user_id))
+        user = db.session.get(User, int(user_id))
+        # Inactive accounts must lose access on their next request, including
+        # sessions created before an administrator disabled the account.
+        return user if user is not None and user.is_active else None
     except (TypeError, ValueError):
         return None
