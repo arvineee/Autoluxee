@@ -158,3 +158,24 @@ Demo records are tagged, so your own products are never touched. No database mig
 
 ### Logo, favicon and SEO
 Brand files live in `app/static/brand/` (logo, app icons, 1200x630 share image) and `app/static/favicon.ico`. Every public page gets a canonical link, Open Graph and Twitter tags (product pages share their first photo), and the home page carries business structured data. `/robots.txt` and `/sitemap.xml` are generated automatically; admin and sign-in pages are `noindex`. Set `PUBLIC_BASE_URL=https://your-domain` in `.env` so links in tags and the sitemap use your real domain. Browsers cache favicons hard, so hard-refresh to see the new one.
+
+
+## Current product scope
+
+AutoLuxe is currently a catalogue and enquiry website. Customer registration is disabled.
+There is no shopping cart, checkout, payment gateway or order-processing workflow in this phase.
+
+- Public website: `/`
+- Catalogue: `/catalogue`
+- Admin entry link: **Admin login** in the public-site footer
+- Admin compatibility URL: `/admin/login`
+- Shared sign-in URL: `/login`
+- Admin dashboard: `/admin/`
+
+## Security review
+
+See [SECURITY.md](SECURITY.md) for the repository review, hardening changes, remaining
+security work and production deployment checklist. In particular, production deployments
+must configure a strong secret, HTTPS, trusted hostnames, a shared rate-limit backend,
+SMTP password resets, backups and monitoring. A source review is not a substitute for
+running the test suite and verifying the deployed environment.
