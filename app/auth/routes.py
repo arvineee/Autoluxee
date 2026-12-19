@@ -30,7 +30,7 @@ def _no_store(response):
 
 def _may_sign_in(user):
     """Administrators always; other roles only once customer accounts are switched on."""
-    return user.is_admin or (current_app.config["CUSTOMER_ACCOUNTS_ENABLED"] and user.is_active)
+    return user.is_admin or (user.is_customer and current_app.config.get("CUSTOMER_ACCOUNTS_ENABLED", False) and user.is_active)
 
 
 def _landing_page(user, target):
