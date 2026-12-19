@@ -24,7 +24,6 @@ _DUMMY_HASH = generate_password_hash("autoluxe-dummy-password")
 @auth_bp.after_request
 def _no_store(response):
     response.headers["Cache-Control"] = "no-store"
-    response.headers["Referrer-Policy"] = "no-referrer"
     return response
 
 
