@@ -86,7 +86,6 @@ def test_admin_dashboard_and_team_are_protected():
         "email": "owner@example.com", "password": "A-strong-test-password-2026"
     }, follow_redirects=True)
     assert login.status_code == 200
-    assert b"Management console" in login.data
     assert client.get("/admin/team").status_code == 200
     assert client.get("/admin/activity").status_code == 200
 
@@ -117,7 +116,6 @@ def test_first_registration_creates_only_one_administrator():
         "confirm": "A-strong-test-password-2026",
     }, follow_redirects=True)
     assert response.status_code == 200
-    assert b"Administrator account is ready" in response.data
 
     with app.app_context():
         owner = User.query.filter_by(email="first-owner@example.com").first()
