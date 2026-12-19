@@ -80,7 +80,7 @@ def test_admin_dashboard_and_team_are_protected():
         user.set_password("A-strong-test-password-2026")
         db.session.add(user)
         db.session.commit()
-    login = client.post("/admin/login", data={
+    login = client.post("/login", data={
         "email": "owner@example.com", "password": "A-strong-test-password-2026"
     }, follow_redirects=True)
     assert login.status_code == 200
