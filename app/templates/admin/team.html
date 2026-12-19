@@ -3,7 +3,7 @@
 {% block title %}Team access | AutoLuxe Admin{% endblock %}
 {% block crumbs %}<span>Administration</span>{{ icon('chevron', 'adm-crumb-sep') }}<span>Team access</span>{% endblock %}
 {% block page_title %}Team access{% endblock %}
-{% block page_sub %}<p class="adm-sub">People who can sign in and manage the catalogue.</p>{% endblock %}
+{% block page_sub %}<p class="adm-sub">Manage administrator access and customer registration.</p>{% endblock %}
 {% block content %}
 <div class="adm-two">
   <section class="adm-card adm-card-flush">
@@ -22,12 +22,25 @@
     </ul>
   </section>
   <section class="adm-card">
+    <h2 class="adm-card-title">Customer registration</h2>
+    <p class="adm-hint">{{ customer_count }} customer account{{ '' if customer_count == 1 else 's' }} registered.</p>
+    <p class="adm-hint">When enabled, visitors can create customer accounts. New registrations never receive administrator access. The registration link is hidden whenever registration is disabled.</p>
+    <form method="post" action="{{ url_for('admin.team_registration') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="adm-check">
+        <input type="checkbox" name="enabled" {% if registration_enabled %}checked{% endif %}>
+        <span>Allow new customer registrations<small>Existing customers can still sign in when registration is switched off.</small></span>
+      </label>
+      <button class="adm-btn adm-btn-primary adm-btn-block" type="submit">Save registration setting</button>
+    </form>
+  </section>
+  <section class="adm-card">
     <h2 class="adm-card-title">Add an administrator</h2>
-    <p class="adm-hint">They can sign in right away. Share the password securely and ask them to change it from “My account”.</p>
+    <p class="adm-hint">Create trusted team accounts here. Do not share administrator passwords.</p>
     <form method="post" action="{{ url_for('admin.team_new') }}" novalidate>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="adm-field"><label for="email">Email address</label><input id="email" type="email" name="email" maxlength="254" required autocomplete="off"></div>
-      <div class="adm-field"><label for="password">Temporary password</label><input id="password" type="password" name="password" minlength="12" required autocomplete="new-password"><span class="adm-hint">At least 12 characters.</span></div>
+      <div class="adm-field"><label for="password">Temporary password</label><input id="password" type="password" name="password" minlength="8" maxlength="256" required autocomplete="new-password"><span class="adm-hint">At least 8 characters.</span></div>
       <button class="adm-btn adm-btn-primary adm-btn-block" type="submit">Create administrator</button>
     </form>
   </section>
