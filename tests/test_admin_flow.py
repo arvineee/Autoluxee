@@ -153,3 +153,27 @@ def test_logout_requires_post(app):
     assert client.get("/logout").status_code == 405
     assert client.post("/logout").status_code == 302
     assert client.get("/admin/").status_code == 302
+
+
+def test_disabling_another_admin_revokes_their_existing_session(app):
+    with app.app_context():
+        role = Role.query.filter_by(name="admin").first()
+        second = User(email="second-admin@example.com", role=role)
+        second.set_password(PASSWORD)
+        db.session.add(second)
+        db.session.commit()
+        second_id = second.id
+
+    owner_client = app.test_client()
+    sign_in(owner_client)
+
+    second_client = app.test_client()
+    response = second_client.post("/login", data={
+        "email": "second-admin@example.com", "password": PASSWORD
+    })
+    assert response.status_code == 302
+    assert second_client.get("/admin/").status_code == 200
+
+    disabled = owner_client.post(f"/admin/team/{second_id}/toggle")
+    assert disabled.status_code == 302
+    assert second_client.get("/admin/").status_code == 302
