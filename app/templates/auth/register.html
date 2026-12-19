@@ -1,0 +1,29 @@
+{% extends "auth/layout.html" %}
+{% from "admin/_macros.html" import icon %}
+{% block title %}Create account | AutoLuxe{% endblock %}
+{% block auth_content %}
+<h1 class="auth-title">{% if first_admin %}Create the administrator account{% else %}Create your account{% endif %}</h1>
+<p class="auth-sub">{% if first_admin %}Set up the first AutoLuxe administrator account. This one-time registration closes automatically after setup.{% else %}Register for an AutoLuxe customer account.{% endif %}</p>
+<form method="post" class="auth-form" novalidate data-auth-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="adm-field">
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" maxlength="254" autocomplete="username" required autofocus
+           value="{{ email }}" placeholder="you@example.com" autocapitalize="none" spellcheck="false">
+  </div>
+  <div class="adm-field">
+    <label for="password">Password</label>
+    <div class="adm-input-wrap">
+      <input id="password" name="password" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+      <button type="button" class="adm-input-btn" data-toggle-password="password" aria-label="Show password" aria-pressed="false">{{ icon('eye') }}</button>
+    </div>
+    <span class="adm-hint">Use at least 8 characters.</span>
+  </div>
+  <div class="adm-field">
+    <label for="confirm">Confirm password</label>
+    <input id="confirm" name="confirm" type="password" minlength="8" maxlength="256" autocomplete="new-password" required>
+  </div>
+  <button class="adm-btn adm-btn-primary adm-btn-block" type="submit">Create account</button>
+  <a class="auth-link-center" href="{{ url_for('auth.login') }}">Already have an account? Sign in</a>
+</form>
+{% endblock %}
