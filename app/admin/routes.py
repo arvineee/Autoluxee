@@ -20,6 +20,13 @@ PRODUCTS_PER_PAGE = 20
 MAX_IMAGES_PER_PRODUCT = 8
 ENQUIRY_STATUSES = ("new", "read", "closed")
 
+@admin_bp.after_request
+def _admin_no_store(response):
+    """Prevent browsers and shared caches from retaining private admin pages."""
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 
 # --------------------------------------------------------------------------- helpers
 def admin_required(view):
