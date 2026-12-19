@@ -603,7 +603,12 @@ def _active_admin_count():
 @admin_required
 def team():
     admins = User.query.join(Role).filter(Role.name == "admin").order_by(User.created_at.asc()).all()
-    return render_template("admin/team.html", admins=admins, registration_enabled=bool((SiteSetting.query.filter_by(key="registration_enabled").first() or type("S", (), {"value": "false"})()).value == "true"), customer_count=User.query.join(Role).filter(Role.name == "customer").count())
+    registration_setting = SiteSetting.query.filter_by(key="registration_enabled").first()
+    registration_enabled = bool(registration_setting and registration_setting.value == "true")
+    customer_count = User.query.join(Role).filter(Role.name == "customer").count()
+    return render_template("admin/team.html", admins=admins,
+                           registration_enabled=registration_enabled,
+                           customer_count=customer_count)
 
 
 @admin_bp.post("/team/registration")
