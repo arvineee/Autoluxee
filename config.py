@@ -47,9 +47,8 @@ class Config:
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
     MAIL_FROM = os.environ.get("MAIL_FROM", "AutoLuxe Interiors <no-reply@autoluxe.co.ke>")
 
-    # Accounts. Only administrators can sign in today. When the shop becomes an
-    # e-commerce site, set CUSTOMER_ACCOUNTS_ENABLED = True and add a registration page;
-    # the sign-in, password-reset and remember-me flows are already shared.
+    # Customer accounts may sign in; public registration is separately controlled
+    # by the database-backed setting managed from Admin > Team access.
     CUSTOMER_ACCOUNTS_ENABLED = True
 
     # Kenya has no daylight saving, so a fixed offset is enough for display.
