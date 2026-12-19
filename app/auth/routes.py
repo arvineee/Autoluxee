@@ -97,8 +97,8 @@ def _send_reset_email(user):
     )
     sent = mail_configured() and send_email(user.email, "Reset your AutoLuxe password", body)
     if not sent:
-        # Email is not set up (or failed): make the link retrievable from the server log.
-        current_app.logger.warning("PASSWORD RESET LINK for %s: %s", user.email, link)
+        # Never put password-reset tokens or full reset URLs in logs.
+        current_app.logger.warning("Password reset email could not be delivered for an account.")
     return sent
 
 
