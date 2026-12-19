@@ -14,6 +14,7 @@ class TestConfig:
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024
     UPLOAD_FOLDER = "/tmp/autoluxe-test-uploads"
     ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+    CUSTOMER_ACCOUNTS_ENABLED = True
     BUSINESS_NAME = "AutoLuxe Interiors"
     BUSINESS_CURRENCY = "KES"
     WHATSAPP_NUMBER = "25481130536"
@@ -98,3 +99,62 @@ def test_seo_and_icon_endpoints():
     assert client.get("/site.webmanifest").get_json()["short_name"] == "AutoLuxe"
     home = client.get("/").data
     assert b'property="og:image"' in home and b'rel="canonical"' in home and b"application/ld+json" in home
+
+
+
+def test_first_registration_creates_only_one_administrator():
+    app = make_app()
+    client = app.test_client()
+    page = client.get("/login")
+    assert page.status_code == 200
+    assert b"Create an account" in page.data
+
+    response = client.post("/register", data={
+        "email": "first-owner@example.com",
+        "password": "A-strong-test-password-2026",
+        "confirm": "A-strong-test-password-2026",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert b"Administrator account is ready" in response.data
+
+    with app.app_context():
+        owner = User.query.filter_by(email="first-owner@example.com").first()
+        assert owner is not None and owner.is_admin
+        assert User.query.join(Role).filter(Role.name == "admin").count() == 1
+
+    assert client.get("/register").status_code == 404
+    assert b"Create an account" not in client.get("/login").data
+
+
+def test_reopened_registration_creates_customer_not_admin():
+    app = make_app()
+    client = app.test_client()
+    client.post("/register", data={
+        "email": "owner@example.com",
+        "password": "A-strong-test-password-2026",
+        "confirm": "A-strong-test-password-2026",
+    })
+
+    with app.app_context():
+        owner = User.query.filter_by(email="owner@example.com").first()
+        assert owner is not None and owner.is_admin
+
+    client.post("/logout")
+    client.post("/admin/login", data={
+        "email": "owner@example.com", "password": "A-strong-test-password-2026"
+    })
+    setting = client.post("/admin/team/registration", data={"enabled": "on"})
+    assert setting.status_code == 302
+
+    client.post("/logout")
+    response = client.post("/register", data={
+        "email": "customer@example.com",
+        "password": "A-strong-test-password-2026",
+        "confirm": "A-strong-test-password-2026",
+    }, follow_redirects=True)
+    assert response.status_code == 200
+
+    with app.app_context():
+        customer = User.query.filter_by(email="customer@example.com").first()
+        assert customer is not None and customer.is_customer
+        assert not customer.is_admin
