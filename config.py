@@ -30,6 +30,8 @@ class Config:
     REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
     PERMANENT_SESSION_LIFETIME = timedelta(days=30)
     WTF_CSRF_TIME_LIMIT = 3600
+    # Keep CSRF token validation; skip the HTTPS Referer check for proxy/browser compatibility.
+    WTF_CSRF_SSL_STRICT = False
 
     # Public address used in emailed links, e.g. https://autoluxe.co.ke (recommended in production).
     PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "")
