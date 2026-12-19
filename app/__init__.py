@@ -26,6 +26,8 @@ def create_app(config_class=Config):
     login_manager.session_protection = "strong"
     csrf.init_app(app)
     limiter.init_app(app)
+    if not app.testing and str(app.config.get("RATELIMIT_STORAGE_URI", "")).startswith("memory://"):
+        app.logger.warning("Rate limits use in-memory storage; configure Redis for multi-worker production.")
 
     from . import models  # noqa: F401
     from .public import public_bp
