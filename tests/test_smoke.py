@@ -142,7 +142,7 @@ def test_reopened_registration_creates_customer_not_admin():
         assert owner is not None and owner.is_admin
 
     client.post("/logout")
-    client.post("/admin/login", data={
+    client.post("/login", data={
         "email": "owner@example.com", "password": "A-strong-test-password-2026"
     })
     setting = client.post("/admin/team/registration", data={"enabled": "on"})
