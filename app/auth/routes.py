@@ -216,6 +216,7 @@ def register():
                 user = User(email=email, role=role, is_active=True)
                 user.set_password(password)
                 db.session.add(user)
+                db.session.flush()
                 audit("admin.bootstrap" if first_admin else "customer.register",
                       "Initial administrator registered" if first_admin else "Customer account registered",
                       user=user)
