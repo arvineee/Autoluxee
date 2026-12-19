@@ -50,7 +50,7 @@ class Config:
     # Accounts. Only administrators can sign in today. When the shop becomes an
     # e-commerce site, set CUSTOMER_ACCOUNTS_ENABLED = True and add a registration page;
     # the sign-in, password-reset and remember-me flows are already shared.
-    CUSTOMER_ACCOUNTS_ENABLED = False
+    CUSTOMER_ACCOUNTS_ENABLED = True
 
     # Kenya has no daylight saving, so a fixed offset is enough for display.
     DISPLAY_UTC_OFFSET_HOURS = 3
