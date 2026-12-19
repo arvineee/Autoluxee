@@ -11,7 +11,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db, limiter
 from app.mailer import mail_configured, send_email
-from app.models import User
+from app.models import Role, SiteSetting, User
 from app.security import (fingerprint_matches, is_safe_redirect, make_reset_token,
                           password_problem, read_reset_token)
 from app.utils import audit
@@ -148,3 +148,86 @@ def reset_password(token):
             flash("Password updated. Sign in with your new password.", "success")
             return redirect(url_for("auth.login"))
     return render_template("auth/reset_password.html", token=token)
+
+
+
+def _registration_state():
+    admin_count = User.query.join(Role).filter(Role.name == "admin").count()
+    bootstrap_claimed = SiteSetting.query.filter_by(key="initial_admin_claimed").first() is not None
+    setting = SiteSetting.query.filter_by(key="registration_enabled").first()
+    enabled = bool(setting and setting.value == "true")
+    first_admin_allowed = admin_count == 0 and not bootstrap_claimed
+    return first_admin_allowed or (admin_count > 0 and enabled), first_admin_allowed
+
+
+@auth_bp.app_context_processor
+def registration_context():
+    try:
+        available, _first_admin = _registration_state()
+        return {"registration_available": available}
+    except Exception:
+        # Keep public pages available if the database is temporarily unavailable.
+        db.session.rollback()
+        return {"registration_available": False}
+
+
+@auth_bp.route("/register", methods=["GET", "POST"])
+@limiter.limit("3 per hour", methods=["POST"])
+def register():
+    available, first_admin = _registration_state()
+    if not available:
+        return render_template("errors/404.html"), 404
+
+    if current_user.is_authenticated:
+        return redirect(_landing_page(current_user, ""))
+
+    email = ""
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()[:254]
+        password = request.form.get("password", "")
+        problem = password_problem(password, request.form.get("confirm", ""))
+
+        if not email or "@" not in email or len(email) > 254:
+            flash("Enter a valid email address.", "error")
+        elif problem:
+            flash(problem, "error")
+        elif User.query.filter_by(email=email).first():
+            flash("An account with that email already exists. Please sign in.", "error")
+        else:
+            # Re-check eligibility immediately before creating the account.
+            available, first_admin = _registration_state()
+            if not available:
+                return render_template("errors/404.html"), 404
+
+            try:
+                if first_admin:
+                    # The unique key makes the one-time bootstrap claim single-use.
+                    db.session.add(SiteSetting(key="initial_admin_claimed", value="true"))
+                    role_name = "admin"
+                else:
+                    role_name = "customer"
+
+                role = Role.query.filter_by(name=role_name).first()
+                if role is None:
+                    role = Role(name=role_name)
+                    db.session.add(role)
+                    db.session.flush()
+
+                user = User(email=email, role=role, is_active=True)
+                user.set_password(password)
+                db.session.add(user)
+                audit("admin.bootstrap" if first_admin else "customer.register",
+                      "Initial administrator registered" if first_admin else "Customer account registered",
+                      user=user)
+                db.session.commit()
+                login_user(user, fresh=True)
+                session.permanent = False
+                flash("Your administrator account is ready." if first_admin
+                      else "Your account has been created.", "success")
+                return redirect(url_for("admin.dashboard") if first_admin else url_for("public.home"))
+            except Exception:
+                db.session.rollback()
+                current_app.logger.exception("Registration could not be completed.")
+                flash("Registration could not be completed. Please try again.", "error")
+
+    return render_template("auth/register.html", email=email, first_admin=first_admin)
