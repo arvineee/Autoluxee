@@ -14,7 +14,9 @@ class TestConfig:
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024
     UPLOAD_FOLDER = "/tmp/autoluxe-test-uploads"
     ALLOWED_IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
-    CUSTOMER_ACCOUNTS_ENABLED = True
+    CUSTOMER_ACCOUNTS_ENABLED = False
+    DISPLAY_UTC_OFFSET_HOURS = 3
+    PASSWORD_RESET_MAX_AGE = 3600
     BUSINESS_NAME = "AutoLuxe Interiors"
     BUSINESS_CURRENCY = "KES"
     WHATSAPP_NUMBER = "25481130536"
