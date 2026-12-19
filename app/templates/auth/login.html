@@ -1,7 +1,6 @@
 {% extends "auth/layout.html" %}
 {% from "admin/_macros.html" import icon %}
-{% block title %}Sign in | AutoLuxe{% if registration_available %}<a class="auth-link-center" href="{{ url_for('auth.register') }}">Create an account</a>{% endif %}
-{% endblock %}
+{% block title %}Sign in | AutoLuxe{% endblock %}
 {% block auth_content %}
 <h1 class="auth-title">Sign in</h1>
 <p class="auth-sub">Welcome back. Enter your details to manage the AutoLuxe catalogue.</p>
@@ -36,4 +35,5 @@
 
   <button class="adm-btn adm-btn-primary adm-btn-block" type="submit">Sign in</button>
 </form>
+{% if registration_available %}<a class="auth-link-center" href="{{ url_for('auth.register') }}">Create an account</a>{% endif %}
 {% endblock %}
