@@ -17,8 +17,8 @@ def _admin_role():
 def register_commands(app):
     @app.cli.command("create-admin")
     @click.option("--email", prompt="Administrator email", help="Sign-in email address.")
-    @click.option("--password", prompt="Password (minimum 12 characters)", hide_input=True,
-                  confirmation_prompt=True, help="Sign-in password (12+ characters).")
+    @click.option("--password", prompt="Password (minimum 8 characters)", hide_input=True,
+                  confirmation_prompt=True, help="Sign-in password (8+ characters).")
     @with_appcontext
     def create_admin(email, password):
         """Create an administrator account."""
@@ -37,7 +37,7 @@ def register_commands(app):
 
     @app.cli.command("reset-admin-password")
     @click.option("--email", prompt="Administrator email")
-    @click.option("--password", prompt="New password (minimum 12 characters)", hide_input=True,
+    @click.option("--password", prompt="New password (minimum 8 characters)", hide_input=True,
                   confirmation_prompt=True)
     @with_appcontext
     def reset_admin_password(email, password):
