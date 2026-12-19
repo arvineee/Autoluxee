@@ -28,14 +28,16 @@ class User(UserMixin, db.Model):
         return bool(self.role and self.role.name == "customer")
 
     def set_password(self, password):
+        if not isinstance(password, str):
+            raise ValueError("Password must be text.")
         if len(password) > 256:
             raise ValueError("Password must contain no more than 256 characters.")
-        if len(password) < 12:
-            raise ValueError("Password must contain at least 12 characters.")
+        if len(password) < 8:
+            raise ValueError("Password must contain at least 8 characters.")
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password):
-        return check_password_hash(self.password_hash, password)
+        return isinstance(password, str) and check_password_hash(self.password_hash, password)
 
 @login_manager.user_loader
 def load_user(user_id):
