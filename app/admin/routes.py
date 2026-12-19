@@ -11,7 +11,7 @@ from sqlalchemy import func, or_
 from werkzeug.utils import secure_filename
 
 from app.extensions import db
-from app.models import (AdminAuditLog, Category, Enquiry, Product, ProductImage, Role, User)
+from app.models import (AdminAuditLog, Category, Enquiry, Product, ProductImage, Role, SiteSetting, User)
 from app.security import is_safe_redirect, password_problem
 from app.utils import audit, make_slug, unique_slug, utcnow_naive  # noqa: F401  (re-exported for the CLI)
 from . import admin_bp
@@ -603,7 +603,23 @@ def _active_admin_count():
 @admin_required
 def team():
     admins = User.query.join(Role).filter(Role.name == "admin").order_by(User.created_at.asc()).all()
-    return render_template("admin/team.html", admins=admins)
+    return render_template("admin/team.html", admins=admins, registration_enabled=bool((SiteSetting.query.filter_by(key="registration_enabled").first() or type("S", (), {"value": "false"})()).value == "true"), customer_count=User.query.join(Role).filter(Role.name == "customer").count())
+
+
+@admin_bp.post("/team/registration")
+@admin_required
+def team_registration():
+    enabled = request.form.get("enabled") == "on"
+    setting = SiteSetting.query.filter_by(key="registration_enabled").first()
+    if setting is None:
+        setting = SiteSetting(key="registration_enabled", value="true" if enabled else "false")
+        db.session.add(setting)
+    else:
+        setting.value = "true" if enabled else "false"
+    audit("registration.enabled" if enabled else "registration.disabled", "Public customer registration enabled" if enabled else "Public customer registration disabled")
+    db.session.commit()
+    flash("Customer registration is now enabled." if enabled else "Customer registration is now disabled.", "success")
+    return redirect(url_for("admin.team"))
 
 
 @admin_bp.post("/team/new")
